@@ -1,184 +1,633 @@
 <!DOCTYPE html>
-<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
-<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
-<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title>TODO</title>
-        <meta name="description" content="">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="">
-        <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-        <style>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>To Do List</title>
+    <meta name="description" content="A modern to-do list application">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        /* Design Token Variables */
+        :root {
+            /* Spacing */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-2xl: 48px;
+            --spacing-3xl: 64px;
+            
+            /* Colors - Border */
+            --color-border-primary: #D1D5DB;
+            --color-border-secondary: #E5E7EB;
+            --color-border-focus: #3B82F6;
+            --color-border-error: #EF4444;
+            --color-border-success: #10B981;
+            
+            /* Colors - Background */
+            --color-bg-primary: #FFFFFF;
+            --color-bg-secondary: #F9FAFB;
+            --color-bg-disabled: #F3F4F6;
+            --color-bg-completed: #10B981;
+            --color-bg-hover: rgba(0, 0, 0, 0.05);
+            --color-bg-button-primary: #3B82F6;
+            --color-bg-button-hover: #2563EB;
+            --color-bg-button-destructive: #EF4444;
+            --color-bg-button-destructive-hover: #DC2626;
+            --color-bg-error: rgba(239, 68, 68, 0.1);
+            
+            /* Colors - Text */
+            --color-text-primary: #111827;
+            --color-text-secondary: #6B7280;
+            --color-text-disabled: #9CA3AF;
+            --color-text-error: #DC2626;
+            --color-text-success: #FFFFFF;
+            --color-text-placeholder: #9CA3AF;
+            
+            /* Colors - Interactive */
+            --color-star: #FBBF24;
+            
+            /* Opacity */
+            --opacity-disabled: 0.4;
+            --opacity-hover: 0.9;
+            --opacity-active: 0.85;
+            
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 50%;
+            
+            /* Transitions */
+            --transition-fast: 150ms ease-out;
+            --transition-normal: 200ms ease-in-out;
+            --transition-slow: 300ms ease-in-out;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+            --shadow-xl: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+            
+            /* Typography */
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-size-xs: 12px;
+            --font-size-sm: 14px;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 24px;
+            --font-size-2xl: 32px;
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 600;
+            --font-weight-bold: 700;
+            --line-height-tight: 1.2;
+            --line-height-normal: 1.5;
+            --line-height-relaxed: 1.75;
+        }
+        
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            line-height: var(--line-height-normal);
+            color: var(--color-text-primary);
+            background: linear-gradient(to right, #ff0000, #0000ff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--spacing-md);
+        }
+        
+        /* Container */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Card Component */
+        .card {
+            background: var(--color-bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+            max-width: 100%;
+        }
+        
+        @media (max-width: 639px) {
+            .card {
+                padding: var(--spacing-md);
+            }
+        }
+        
+        /* Header */
+        .card-header {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .card-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+            line-height: var(--line-height-tight);
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .datetime {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        /* Error Message */
+        .error-message {
+            background-color: var(--color-bg-error);
+            color: var(--color-text-error);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            text-align: center;
+            font-size: var(--font-size-sm);
+            border: 1px solid var(--color-border-error);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .form-label {
+            display: block;
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .form-input-group {
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: flex-start;
+        }
+        
+        /* Input Field Component */
+        .input-field {
+            flex: 1;
+            height: 44px;
+            padding: 12px var(--spacing-md);
+            border: 1px solid var(--color-border-primary);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-base);
+            font-family: var(--font-family);
+            color: var(--color-text-primary);
+            background: var(--color-bg-primary);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        
+        .input-field::placeholder {
+            color: var(--color-text-placeholder);
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border: 2px solid var(--color-border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        @media (min-width: 640px) {
+            .input-field {
+                height: 40px;
+            }
+        }
+        
+        /* Button Component */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-family);
+            font-weight: var(--font-weight-semibold);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            min-height: 44px;
+            padding: 10px var(--spacing-md);
+        }
+        
+        .btn:disabled {
+            opacity: var(--opacity-disabled);
+            cursor: not-allowed;
+        }
+        
+        .btn:not(:disabled):hover {
+            opacity: var(--opacity-hover);
+        }
+        
+        .btn:not(:disabled):active {
+            opacity: var(--opacity-active);
+            transform: scale(0.98);
+        }
+        
+        .btn:focus {
+            outline: 2px solid var(--color-border-focus);
+            outline-offset: 2px;
+        }
+        
+        .btn-primary {
+            background: var(--color-bg-button-primary);
+            color: var(--color-text-success);
+            min-width: 80px;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: var(--color-bg-button-hover);
+        }
+        
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            padding: var(--spacing-sm);
+            background: transparent;
+            border-radius: var(--radius-md);
+            color: var(--color-text-primary);
+        }
+        
+        .btn-icon:hover:not(:disabled) {
+            background: var(--color-bg-hover);
+        }
+        
+        .btn-icon i {
+            font-size: 18px;
+        }
+        
+        .btn-circle {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: var(--radius-full);
+            padding: 0;
+            font-size: var(--font-size-xl);
+        }
+        
+        @media (min-width: 640px) {
+            .btn {
+                min-height: 40px;
+            }
+            .btn-circle {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+            }
+        }
+        
+        /* Task List */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-lg);
+        }
+        
+        /* Task Item Component */
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px var(--spacing-md);
+            border: 1px solid var(--color-border-secondary);
+            border-radius: var(--radius-md);
+            background: var(--color-bg-primary);
+            min-height: 48px;
+            transition: all var(--transition-normal);
+        }
+        
+        .task-item:hover {
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .task-item.completed {
+            background: var(--color-bg-completed);
+            color: var(--color-text-success);
+        }
+        
+        .task-item.completed .task-title {
+            color: var(--color-text-success);
+            text-decoration: line-through;
+        }
+        
+        .task-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .task-title {
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-normal);
+            color: var(--color-text-primary);
+            line-height: var(--line-height-normal);
+            word-break: break-word;
+        }
+        
+        .task-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        /* Icon Styles */
+        .icon-star {
+            color: var(--color-star);
+            font-size: 16px;
+        }
+        
+        .icon-star.starred {
+            color: var(--color-star);
+        }
+        
+        .icon-check {
+            color: var(--color-text-success);
+        }
+        
+        .icon-edit {
+            color: var(--color-text-primary);
+        }
+        
+        .icon-delete {
+            color: var(--color-text-error);
+        }
+        
+        /* Modal/Popup */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .popup-overlay.active {
+            display: flex;
+        }
+        
+        .popup-content {
+            background: var(--color-bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-xl);
+            max-width: 400px;
+            width: 90%;
+            animation: modalFadeIn var(--transition-normal);
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .popup-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .popup-input {
+            width: 100%;
+            height: 44px;
+            padding: 12px var(--spacing-md);
+            border: 1px solid var(--color-border-primary);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-base);
+            font-family: var(--font-family);
+            color: var(--color-text-primary);
+            background: var(--color-bg-primary);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        
+        .popup-input::placeholder {
+            color: var(--color-text-placeholder);
+        }
+        
+        .popup-input:focus {
+            outline: none;
+            border: 2px solid var(--color-border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 639px) {
             body {
-                        background: linear-gradient(to right, #ff0000, #0000ff);
-                }
-            .w3-card-4{
-                display: inline-block;
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: white;
-                border-radius: 20px;
-                border: 1px solid #000;
-                padding: 10px;
-                }
-            .container {
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    height: 100vh;
-                }
-
-            #popupContainer {
-                    display: none;
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    height: 100%;
-                    background-color: rgba(0, 0, 0, 0.5);
-                    z-index: 9999;
-                }
-
-            #popupContent {
-                    position: absolute;
-                    top: 50%;
-                    left: 50%;
-                    transform: translate(-50%, -50%);
-                    background-color: #fff;
-                    padding: 20px;
-                }
-
-            #closeButton {
-                margin-top: 10px;
+                padding: var(--spacing-sm);
             }
-            #todoitem{
-                    border-radius: 5px;
-                    border: 1px solid #000;
-                    padding: 10px;
-                    background-color: whitesmoke;
+            
+            .card {
+                padding: var(--spacing-md);
             }
-            #todoitem_comp{
-                    border-radius: 5px;
-                    border: 1px solid #000;
-                    padding: 10px;
-                    background-color: green;
-                    color: white;
+            
+            .card-title {
+                font-size: var(--font-size-lg);
             }
-            .fa-star {
-                color: #ffa500;
-            }
-            .fa-star.starred {
-                color: #ffd700;
-            }
-            .error-message {
-                background-color: #ff4444;
-                color: white;
-                padding: 10px;
-                border-radius: 5px;
-                margin: 10px 0;
-                text-align: center;
-            }
-        </style>
-    </head>
-    <body>
-        <!--[if lt IE 7]>
-            <p class="browsehappy">You are using an <strong>outdated</strong> browser. Please <a href="#">upgrade your browser</a> to improve your experience.</p>
-        <![endif]-->
-        <div class="container">
-        <div class="w3-card-4" style="margin:auto" >
+        }
+        
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        
+        /* Remove default button styles */
+        button {
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
                 <div class="datetime"></div>
-                <header class="w3-container w3-light-grey">
-                    <h3>To Do List</h3>
-                </header>
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
-                        {% for category, message in messages %}
-                            <div class="error-message">{{ message }}</div>
-                        {% endfor %}
-                    {% endif %}
-                {% endwith %}
-                <form action="/add" method="POST">
-                <div class="w3-container">
-                    <label for="title">Add Your Task Here</label>
-                    <input class="w3-input w3-border" type="text" name="title" placeholder="Enter Todo..">
-                    <button class="w3-button w3-circle w3-black" type="submit">+</button>
+                <h1 class="card-title">To Do List</h1>
+            </div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="error-message" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form action="/add" method="POST" class="form-group">
+                <label for="title" class="form-label">Add Your Task Here</label>
+                <div class="form-input-group">
+                    <input 
+                        type="text" 
+                        id="title" 
+                        name="title" 
+                        class="input-field" 
+                        placeholder="Enter Todo.."
+                        aria-label="Task title"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary btn-circle" aria-label="Add task">
+                        +
+                    </button>
                 </div>
-                </form>
-
-                <!--{% for todo in todo_list%}
-                    <p>{{todo['title']}}</p>
-                    {% if todo['complete'] == False %}
-                        <span>Not complete</span>
-                    {% else %}
-                        <span>completed</span>
-                    {% endif %}
-                    <a href="/update/{{todo['id']}}"> <i class="fa fa-pencil"></i></a>
-                    <a href="/delete/{{todo['id']}}"><i class="fa fa-trash-o"></i></a>
-                {% endfor%}-->
-                
+            </form>
+            
+            <div class="task-list">
                 {% for todo in todo_list %}
                     {% if todo['complete'] == False %}
-                        <div id = "todoitem">
-                        <p id = "{{todo['id']}}">{{todo['title']}}</p>
-                        <button><a href="/complete/{{todo['id']}}"> <i class="fa fa-check"></i></a></button>
-                        <button onclick="openPopup({{todo['id']}})"><i class="fa fa-pencil"></i></button>
-                        <button><a href="/star/{{todo['id']}}"><i class="fa fa-star {% if todo.get('starred', False) %}starred{% endif %}"></i></a></button>
-                        <button><a href="/delete/{{todo['id']}}"><i class="fa fa-trash-o"></i></a></button>
+                        <div class="task-item">
+                            <div class="task-content">
+                                <p class="task-title" id="{{todo['id']}}">{{todo['title']}}</p>
+                            </div>
+                            <div class="task-actions">
+                                <a href="/complete/{{todo['id']}}" class="btn btn-icon" aria-label="Mark as complete">
+                                    <i class="fa fa-check icon-check"></i>
+                                </a>
+                                <button onclick="openPopup({{todo['id']}})" class="btn btn-icon" aria-label="Edit task">
+                                    <i class="fa fa-pencil icon-edit"></i>
+                                </button>
+                                <a href="/star/{{todo['id']}}" class="btn btn-icon" aria-label="{% if todo.get('starred', False) %}Unstar{% else %}Star{% endif %} task">
+                                    <i class="fa fa-star icon-star {% if todo.get('starred', False) %}starred{% endif %}"></i>
+                                </a>
+                                <a href="/delete/{{todo['id']}}" class="btn btn-icon" aria-label="Delete task">
+                                    <i class="fa fa-trash-o icon-delete"></i>
+                                </a>
+                            </div>
                         </div>
                     {% else %}
-                        <div id = "todoitem_comp">
-                        <p><del>{{todo['title']}}</del></p>
-                        <button onclick="openPopup({{todo['id']}})"><i class="fa fa-pencil"></i></button>
-                        <button><a href="/star/{{todo['id']}}"><i class="fa fa-star {% if todo.get('starred', False) %}starred{% endif %}"></i></a></button>
-                        <button><a href="/delete/{{todo['id']}}"><i class="fa fa-trash-o"></i></a></button>
-                    </div>
+                        <div class="task-item completed">
+                            <div class="task-content">
+                                <p class="task-title"><del>{{todo['title']}}</del></p>
+                            </div>
+                            <div class="task-actions">
+                                <button onclick="openPopup({{todo['id']}})" class="btn btn-icon" aria-label="Edit task">
+                                    <i class="fa fa-pencil icon-edit"></i>
+                                </button>
+                                <a href="/star/{{todo['id']}}" class="btn btn-icon" aria-label="{% if todo.get('starred', False) %}Unstar{% else %}Star{% endif %} task">
+                                    <i class="fa fa-star icon-star {% if todo.get('starred', False) %}starred{% endif %}"></i>
+                                </a>
+                                <a href="/delete/{{todo['id']}}" class="btn btn-icon" aria-label="Delete task">
+                                    <i class="fa fa-trash-o icon-delete"></i>
+                                </a>
+                            </div>
+                        </div>
                     {% endif %}
-                    
-                {% endfor%}
-            
+                {% endfor %}
+            </div>
         </div>
     </div>
-    <div id="popupContainer">
-  <div id="popupContent">
-    <form action="/update" method="POST">
-        <input type="hidden" id="hiddenField" name="hiddenField">
-        <input type="text" id="inputField" placeholder="Enter text" name="inputField">
-        <button id="closeButton" type="submit">Update</button>
-    </form>
-  </div>
-</div>
+    
+    <div id="popupContainer" class="popup-overlay" role="dialog" aria-labelledby="popupTitle" aria-modal="true">
+        <div class="popup-content">
+            <form action="/update" method="POST" class="popup-form">
+                <input type="hidden" id="hiddenField" name="hiddenField">
+                <input 
+                    type="text" 
+                    id="inputField" 
+                    name="inputField" 
+                    class="popup-input" 
+                    placeholder="Enter text"
+                    aria-label="Edit task title"
+                    required
+                >
+                <div style="display: flex; gap: var(--spacing-sm); justify-content: flex-end;">
+                    <button type="button" onclick="closePopup()" class="btn" style="color: var(--color-text-secondary);">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Update
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
     <script>
-            function updateDateTime() {
-                var datetimeElement = document.querySelector('.datetime');
-                var currentDateTime = new Date();
-                datetimeElement.innerHTML = currentDateTime.toLocaleString();
+        function updateDateTime() {
+            var datetimeElement = document.querySelector('.datetime');
+            var currentDateTime = new Date();
+            datetimeElement.innerHTML = currentDateTime.toLocaleString();
+        }
+        
+        // Update the date and time immediately
+        updateDateTime();
+        // Update the date and time every second
+        setInterval(updateDateTime, 1000);
+        
+        // Popup functions
+        function openPopup(displayTextId) {
+            var displayText = document.getElementById(displayTextId).textContent;
+            var inputField = document.getElementById("inputField");
+            var hiddenField = document.getElementById("hiddenField");
+            inputField.value = displayText;
+            hiddenField.value = displayTextId;
+            var popup = document.getElementById("popupContainer");
+            popup.classList.add("active");
+            inputField.focus();
+        }
+        
+        function closePopup() {
+            var popup = document.getElementById("popupContainer");
+            popup.classList.remove("active");
+        }
+        
+        // Close popup on overlay click
+        document.getElementById("popupContainer").addEventListener("click", function(e) {
+            if (e.target === this) {
+                closePopup();
             }
-            // Update the date and time immediately
-            updateDateTime();
-            // Update the date and time every second
-            setInterval(updateDateTime, 1000); 
-
-            //pop input filed to modify the text
-            function openPopup(displayTextId) {
-                var displayText = document.getElementById(displayTextId).textContent;
-                var inputField = document.getElementById("inputField");
-                var hiddenField = document.getElementById("hiddenField");
-                inputField.value = displayText;
-                hiddenField.value = displayTextId;
-                document.getElementById("popupContainer").style.display = "block";
+        });
+        
+        // Close popup on Escape key
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape") {
+                closePopup();
             }
-
-            function closePopup() {
-                    document.getElementById("popupContainer").style.display = "none";
-            }
-
-</script>
+        });
+    </script>
 </body>
 </html>
