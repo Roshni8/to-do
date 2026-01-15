@@ -71,6 +71,20 @@
                     background-color: green;
                     color: white;
             }
+            .fa-star {
+                color: #ffa500;
+            }
+            .fa-star.starred {
+                color: #ffd700;
+            }
+            .error-message {
+                background-color: #ff4444;
+                color: white;
+                padding: 10px;
+                border-radius: 5px;
+                margin: 10px 0;
+                text-align: center;
+            }
         </style>
     </head>
     <body>
@@ -83,6 +97,13 @@
                 <header class="w3-container w3-light-grey">
                     <h3>To Do List</h3>
                 </header>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="error-message">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
                 <form action="/add" method="POST">
                 <div class="w3-container">
                     <label for="title">Add Your Task Here</label>
@@ -108,12 +129,14 @@
                         <p id = "{{todo['id']}}">{{todo['title']}}</p>
                         <button><a href="/complete/{{todo['id']}}"> <i class="fa fa-check"></i></a></button>
                         <button onclick="openPopup({{todo['id']}})"><i class="fa fa-pencil"></i></button>
+                        <button><a href="/star/{{todo['id']}}"><i class="fa fa-star {% if todo.get('starred', False) %}starred{% endif %}"></i></a></button>
                         <button><a href="/delete/{{todo['id']}}"><i class="fa fa-trash-o"></i></a></button>
                         </div>
                     {% else %}
                         <div id = "todoitem_comp">
                         <p><del>{{todo['title']}}</del></p>
                         <button onclick="openPopup({{todo['id']}})"><i class="fa fa-pencil"></i></button>
+                        <button><a href="/star/{{todo['id']}}"><i class="fa fa-star {% if todo.get('starred', False) %}starred{% endif %}"></i></a></button>
                         <button><a href="/delete/{{todo['id']}}"><i class="fa fa-trash-o"></i></a></button>
                     </div>
                     {% endif %}
